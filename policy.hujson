@@ -1,0 +1,66 @@
+{
+	"hosts": {
+		"fedora-pc-odesa":              "100.86.173.1",
+		"fedora-laptop-brasov":         "100.66.51.65",
+		"rocky-vps-loylex-lauterbourg": "100.77.232.19",
+	},
+
+	"tagOwners": {
+		// Ephemeral GitHub Actions runners of chelokot/legalize-ua.
+		"tag:ci": ["autogroup:admin"],
+		// Always-on servers joined with auth keys minted by the admin OAuth client.
+		"tag:server": ["autogroup:admin"],
+		// Service-plane nodes that publish the agents registry (~/.agents/services.yaml) as Tailscale Services.
+		"tag:mesh": ["autogroup:admin", "tag:server"],
+	},
+
+	// Services tagged tag:mesh are approved on service-plane nodes without a manual step.
+	"autoApprovers": {
+		"services": {"tag:mesh": ["tag:mesh"]},
+	},
+
+	"grants": [
+		// Personal devices reach everything; tagged devices reach only what is granted below.
+		{"src": ["autogroup:member"], "dst": ["*"], "ip": ["*"]},
+
+		// CI runners may only reach the internet through an exit node.
+		{"src": ["tag:ci"], "dst": ["autogroup:internet"], "ip": ["*"]},
+
+		// Loylex relays its Anthropic traffic through the squid on the home machines.
+		{
+			"src": ["rocky-vps-loylex-lauterbourg"],
+			"dst": ["fedora-pc-odesa", "fedora-laptop-brasov"],
+			"ip":  ["tcp:3128"],
+		},
+	],
+
+	"nodeAttrs": [
+		// Keep tailnet addresses clear of Cloudflare WARP's 100.80.0.0/16 and 100.96.0.0/12.
+		{"target": ["*"], "ipPool": ["100.64.0.0/12"]},
+		// Service-plane nodes may expose chosen paths to the public internet (webhooks).
+		{"target": ["tag:mesh"], "attr": ["funnel"]},
+	],
+
+	"ssh": [
+		// Personal devices may SSH into each other after a fresh login check.
+		{
+			"action": "check",
+			"src":    ["autogroup:member"],
+			"dst":    ["autogroup:self"],
+			"users":  ["autogroup:nonroot", "root"],
+		},
+	],
+
+	"tests": [
+		{
+			"src":    "tag:ci",
+			"accept": ["8.8.8.8:443"],
+			"deny":   ["100.86.173.1:22", "100.79.0.10:443"],
+		},
+		{
+			"src":    "100.77.232.19",
+			"accept": ["100.86.173.1:3128", "100.66.51.65:3128"],
+			"deny":   ["100.86.173.1:22", "100.66.51.65:22", "100.79.0.10:443"],
+		},
+	],
+}
