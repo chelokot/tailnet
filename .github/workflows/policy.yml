@@ -16,6 +16,6 @@ jobs:
       - uses: tailscale/gitops-acl-action@v1
         with:
           tailnet: '-'
-          oauth-client-id: TNPxuijqQB21CNTRL-kHE8VCfFMy11CNTRL
-          audience: api.tailscale.com/TNPxuijqQB21CNTRL-kHE8VCfFMy11CNTRL
+          oauth-client-id: TNPxuijqQB21CNTRL-kr6iUSaqgY11CNTRL
+          audience: api.tailscale.com/TNPxuijqQB21CNTRL-kr6iUSaqgY11CNTRL
           action: ${{ github.event_name == 'push' && 'apply' || 'test' }}
