@@ -8,6 +8,8 @@
 	"tagOwners": {
 		// Ephemeral GitHub Actions runners of chelokot/legalize-ua.
 		"tag:ci": ["autogroup:admin"],
+		// Ephemeral GitHub Actions runners of chelokot/Loylex that deploy the head of main.
+		"tag:loylex-ci": ["autogroup:admin"],
 		// Always-on servers joined with auth keys minted by the admin OAuth client.
 		"tag:server": ["autogroup:admin"],
 		// Service-plane nodes that publish the agents registry (~/.agents/services.yaml) as Tailscale Services.
@@ -32,6 +34,9 @@
 			"dst": ["fedora-pc-odesa", "fedora-laptop-brasov"],
 			"ip":  ["tcp:3128"],
 		},
+
+		// Loylex deploy runners may only call the supervisor's deploy endpoint.
+		{"src": ["tag:loylex-ci"], "dst": ["rocky-vps-loylex-lauterbourg"], "ip": ["tcp:8791"]},
 	],
 
 	"nodeAttrs": [
@@ -61,6 +66,11 @@
 			"src":    "100.77.232.19",
 			"accept": ["100.86.173.1:3128", "100.66.51.65:3128"],
 			"deny":   ["100.86.173.1:22", "100.66.51.65:22", "100.79.0.10:443"],
+		},
+		{
+			"src":    "tag:loylex-ci",
+			"accept": ["100.77.232.19:8791"],
+			"deny":   ["100.77.232.19:22", "100.77.232.19:8790", "100.86.173.1:22", "8.8.8.8:443"],
 		},
 	],
 }
