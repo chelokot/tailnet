@@ -35,6 +35,13 @@
 			"ip":  ["tcp:3128"],
 		},
 
+		// Loylex drives T3 on the Odesa PC through Tailscale Serve; every T3 operation needs the operator's approval.
+		{
+			"src": ["rocky-vps-loylex-lauterbourg"],
+			"dst": ["fedora-pc-odesa"],
+			"ip":  ["tcp:443"],
+		},
+
 		// Loylex deploy runners may only call the supervisor's deploy endpoint.
 		{"src": ["tag:loylex-ci"], "dst": ["rocky-vps-loylex-lauterbourg"], "ip": ["tcp:8791"]},
 	],
@@ -64,8 +71,8 @@
 		},
 		{
 			"src":    "100.77.232.19",
-			"accept": ["100.86.173.1:3128", "100.66.51.65:3128"],
-			"deny":   ["100.86.173.1:22", "100.66.51.65:22", "100.79.0.10:443"],
+			"accept": ["100.86.173.1:3128", "100.66.51.65:3128", "100.86.173.1:443"],
+			"deny":   ["100.86.173.1:22", "100.66.51.65:22", "100.66.51.65:443", "100.79.0.10:443"],
 		},
 		{
 			"src":    "tag:loylex-ci",
