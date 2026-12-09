@@ -42,6 +42,13 @@
 			"ip":  ["tcp:443"],
 		},
 
+		// Loylex reads the home machines' state and runs commands the operator approved through `machine serve`, which accepts only requests signed by the Loylex supervisor.
+		{
+			"src": ["rocky-vps-loylex-lauterbourg"],
+			"dst": ["fedora-pc-odesa", "fedora-laptop-brasov"],
+			"ip":  ["tcp:7477"],
+		},
+
 		// Loylex deploy runners may only call the supervisor's deploy endpoint.
 		{"src": ["tag:loylex-ci"], "dst": ["rocky-vps-loylex-lauterbourg"], "ip": ["tcp:8791"]},
 	],
@@ -71,13 +78,13 @@
 		},
 		{
 			"src":    "100.77.232.19",
-			"accept": ["100.86.173.1:3128", "100.66.51.65:3128", "100.86.173.1:443"],
+			"accept": ["100.86.173.1:3128", "100.66.51.65:3128", "100.86.173.1:443", "100.86.173.1:7477", "100.66.51.65:7477"],
 			"deny":   ["100.86.173.1:22", "100.66.51.65:22", "100.66.51.65:443", "100.79.0.10:443"],
 		},
 		{
 			"src":    "tag:loylex-ci",
 			"accept": ["100.77.232.19:8791"],
-			"deny":   ["100.77.232.19:22", "100.77.232.19:8790", "100.86.173.1:22", "8.8.8.8:443"],
+			"deny":   ["100.77.232.19:22", "100.77.232.19:8790", "100.86.173.1:22", "100.86.173.1:7477", "8.8.8.8:443"],
 		},
 	],
 }
